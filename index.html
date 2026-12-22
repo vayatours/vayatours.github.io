@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Vaya Tours</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--card:#f4f4f2;--tx:#111;--mut:#6b6b66;--bd:#e3e3df;--btn:#111;--btnx:#fff;--y:#ffc83d;--warn:#c62828;--map:#e9eef0;--road:#fff;--park:#cfe8d5;--water:#bcd9ee;--pin:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--card:#1f1f1e;--tx:#f2f2ee;--mut:#a5a59e;--bd:#333330;--btn:#ffc83d;--btnx:#111;--warn:#ff8a80;--map:#23272b;--road:#3a3f45;--park:#1f3a2b;--water:#1d3447;--pin:#ffc83d}}
+:root[data-theme="dark"]{--bg:#121212;--card:#1f1f1e;--tx:#f2f2ee;--mut:#a5a59e;--bd:#333330;--btn:#ffc83d;--btnx:#111;--warn:#ff8a80;--map:#23272b;--road:#3a3f45;--park:#1f3a2b;--water:#1d3447;--pin:#ffc83d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+.screen{max-width:560px;margin:0 auto}.hide{display:none}
+.pad{padding:16px}
+h2{font-size:22px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 8px}
+.map{display:block;width:100%;height:42vh;min-height:240px}
+.pill{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:14px;background:var(--bg);padding:7px 14px;border-radius:99px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.mapw{position:relative}
+.sheet{position:relative;margin-top:-26px;background:var(--bg);border-radius:26px 26px 0 0;padding:18px 16px 24px;box-shadow:0 -6px 20px rgba(0,0,0,.12);min-height:58vh}
+.fld{margin-bottom:10px}.fld label,label{display:block;font-size:12px;color:var(--mut);margin:0 0 3px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit}
+textarea{min-height:64px}
+.g2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:var(--btn);color:var(--btnx);font:inherit;font-weight:700;font-size:16px;text-align:center;text-decoration:none;cursor:pointer;margin-top:10px}
+.btn.sm{display:inline-block;width:auto;padding:9px 16px;font-size:14px;margin:0 6px 0 0;border-radius:99px}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chip{flex:none;padding:8px 15px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--y);color:#111;border-color:var(--y);font-weight:700}
+.veh{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.vc{display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--bd);border-radius:14px;cursor:pointer}
+.vc.on{border-color:var(--y);background:var(--card)}
+.vc .e{font-size:30px}.vc b{display:block}.vc span{font-size:13px;color:var(--mut)}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border-left:4px solid var(--bd)}
+.card.tx{border-left-color:var(--y)}.card.hs{border-left-color:#1b8a6b}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.av{width:46px;height:46px;border-radius:50%;background:var(--y);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.name{font-weight:700;font-size:17px}.mut{color:var(--mut);font-size:14px}
+.tag{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:22px 8px}
+.msg{font-size:14px;margin-top:8px;color:#1b8a6b}.msg.err{color:var(--warn)}
+.radar{width:120px;height:120px;margin:10px auto 14px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:42px;animation:pl 1.6s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(255,200,61,.6)}100%{box-shadow:0 0 0 50px rgba(255,200,61,0)}}
+.ctr{text-align:center}
+.stars{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.stars button{font-size:30px;background:none;border:0;cursor:pointer}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:20}
+.nav button{flex:1;max-width:120px;border:0;background:none;color:var(--mut);font:inherit;font-size:11px;line-height:1.3;padding:6px 2px;cursor:pointer}
+.nav button.on{color:var(--tx);font-weight:700;border-top:3px solid var(--y)}
+.cover{height:112px;margin:-14px -14px 10px;border-radius:14px 14px 0 0;position:relative;display:flex;align-items:center;justify-content:center}
+.cover .ce{font-size:50px;opacity:.92}
+.cover .rt{position:absolute;top:8px;right:8px;background:#fff;color:#111;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700}
+.cover .ar{position:absolute;bottom:8px;left:12px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.hscroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.mini{flex:none;width:172px;font-size:14px;cursor:pointer}
+.mini .cover{margin:0 0 6px;border-radius:12px;height:96px}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stc{background:var(--card);border-radius:14px;padding:12px;text-align:center}
+.stc b{display:block;font-size:26px}
+.lang{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:30;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
+.loginw{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginw.hide{display:none}
+.lbox{width:100%;max-width:380px;text-align:center}
+.logo{font-size:56px}
+.or{margin:12px 0;color:var(--mut)}
+.lang{z-index:60 !important}
+.note{font-size:13px;color:var(--mut);background:var(--card);border-radius:10px;padding:10px;margin:10px 16px}
+</style>
+<meta name="theme-color" content="#ffc83d">
+<meta name="description" content="Vaya Tours: Shimla taxi aur homestay booking app.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+<div id="login" class="loginw"><div class="lbox">
+  <div class="logo">🚖</div><h2>Vaya Tours</h2><p class="mut">Shimla taxi aur homestay</p>
+  <button class="btn" id="gBtn">Google se login karein</button>
+  <div class="or">ya</div>
+  <div class="fld" style="text-align:left"><label>Email</label><input id="lEmail" type="email" autocomplete="email"></div>
+  <div class="fld" style="text-align:left"><label>Password (kam se kam 6 akshar)</label><input id="lPass" type="password" autocomplete="current-password"></div>
+  <button class="btn" id="lBtn">Login karein</button>
+  <button class="btn ghost" id="lSwitch">Naya account banayein</button>
+  <button class="btn ghost" id="lReset">Password bhool gaye?</button>
+  <div id="lMsg" class="msg err"></div>
+</div></div>
+<button id="lang" class="lang">EN</button>
+<div id="status" class="note hide"></div>
+
+<section id="s-home" class="screen">
+  <div class="mapw">
+    <div class="pill">🚖 Vaya Tours</div>
+    <svg class="map" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="400" height="260" fill="var(--map)"/>
+      <path d="M0 205 Q120 170 200 212 T400 190 V260 H0Z" fill="var(--park)"/>
+      <path d="M-10 60 Q100 92 190 40 T410 70" stroke="var(--water)" stroke-width="16" fill="none"/>
+      <g stroke="var(--road)" stroke-width="10" fill="none" stroke-linecap="round"><path d="M0 130H400"/><path d="M130 0V260"/><path d="M290 0L250 260"/><path d="M0 235L400 95" stroke-width="6"/></g>
+      <circle cx="200" cy="130" r="10" fill="var(--pin)" opacity=".2"><animate attributeName="r" values="10;32;10" dur="2s" repeatCount="indefinite"/></circle>
+      <circle cx="200" cy="130" r="8" fill="var(--pin)" stroke="#fff" stroke-width="3"/>
+      <text font-size="20"><animateMotion dur="9s" repeatCount="indefinite" path="M0 124H400"/>🚕</text>
+      <text font-size="20"><animateMotion dur="7s" repeatCount="indefinite" path="M124 0V260"/>🚖</text>
+    </svg>
+  </div>
+  <div class="sheet" id="sheet"></div>
+</section>
+
+<section id="s-stays" class="screen hide pad">
+  <h2>🏠 Homestay aur taxi listings</h2>
+  <div class="card hide" id="bk"><b id="bkT"></b>
+    <div class="g2" style="margin-top:10px;grid-template-columns:1fr 1fr"><div class="fld"><label>Check-in</label><input id="bIn" type="date"></div><div class="fld"><label>Check-out</label><input id="bOut" type="date"></div></div>
+    <div class="fld"><label>Kitne log</label><input id="bPpl" type="number" min="1"></div>
+    <div class="fld"><label>Aapka naam</label><input id="bName" maxlength="60"></div>
+    <div class="fld"><label>Phone number</label><input id="bPhone" type="tel" maxlength="15"></div>
+    <button class="btn" id="bSave">Booking request bhejo</button><button class="btn ghost" id="bCancel">Cancel</button><div id="bMsg" class="msg"></div>
+  </div>
+  <h3>Meri bookings</h3><div id="myBk"></div>
+  <div class="chips" id="chips"></div>
+  <div class="row" style="margin-bottom:12px"><select id="fType" style="flex:1"><option value="">Sab</option><option value="taxi">🚕 Taxi</option><option value="homestay">🏠 Homestay</option></select><input id="fQ" placeholder="Area ya naam" style="flex:2"></div>
+  <div id="list"></div>
+  <h3>Homestay chahiye? Requirement bhejo</h3>
+  <div class="card">
+    <div class="fld"><label>Naam</label><input id="nName" maxlength="60"></div>
+    <div class="fld"><label>Phone</label><input id="nPhone" type="tel" maxlength="15"></div>
+    <div class="g2"><div class="fld"><label>Kab (date)</label><input id="nDate" maxlength="60"></div><div class="fld"><label>Log</label><input id="nPpl" type="number" min="1"></div></div>
+    <div class="fld"><label>Budget / details</label><textarea id="nNote" maxlength="300"></textarea></div>
+    <button class="btn" id="nSave">Requirement bhejo</button><div id="nMsg" class="msg"></div>
+  </div>
+</section>
+
+<section id="s-driver" class="screen hide pad">
+  <h2>🧑‍✈️ Driver / 🏠 Owner</h2>
+  <div class="card">
+    <div class="fld"><label>Naam</label><input id="dName" maxlength="60"></div>
+    <div class="fld"><label>Phone</label><input id="dPhone" type="tel" maxlength="15"></div>
+    <button class="btn" id="onl">🔴 Offline hain. Online jao</button>
+    <div id="dMsg" class="msg"></div>
+  </div>
+  <h3>Nayi ride requests</h3><div id="openRides"></div>
+  <h3>Meri rides</h3><div id="myJobs"></div>
+  <h3>🏠 Homestay booking requests (owner)</h3><div id="ownBk"></div>
+  <h3>Homestay requirements</h3><div id="reqList"></div>
+</section>
+
+<section id="s-add" class="screen hide pad">
+  <h2>➕ Apni listing dalo</h2>
+  <div class="card"><b id="acc"></b><button class="btn ghost" id="lout">Logout karein</button></div>
+  <div class="card">
+    <div class="fld"><label>Aap kya hain?</label><select id="aType"><option value="taxi">🚕 Taxi driver</option><option value="homestay">🏠 Homestay owner</option></select></div>
+    <div class="fld"><label>Naam</label><input id="aName" maxlength="60"></div>
+    <div class="fld"><label>Phone</label><input id="aPhone" type="tel" maxlength="15"></div>
+    <div class="fld"><label>Area (Mall Road, Kufri...)</label><input id="aArea" maxlength="60"></div>
+    <div class="fld"><label>Rate (optional)</label><input id="aPrice" maxlength="120"></div>
+    <div class="fld"><label>Gaadi ka type / rooms aur facilities</label><input id="aDet" maxlength="120"></div>
+    <div class="fld"><label>Aur kuch</label><textarea id="aNote" maxlength="300"></textarea></div>
+    <button class="btn" id="aSave">Listing save karo</button><div id="aMsg" class="msg"></div>
+  </div>
+</section>
+
+<section id="s-admin" class="screen hide pad">
+  <h2>📊 Admin</h2>
+  <div class="stg" id="stats"></div>
+  <h3>Rides</h3><div id="admRides"></div>
+  <h3>Homestay bookings</h3><div id="admBk"></div>
+  <h3>Homestay requirements</h3><div id="admReq"></div>
+  <h3>Listings</h3><div id="admList"></div>
+</section>
+
+<nav class="nav">
+  <button data-s="home" class="on">🚖<br>Ride</button>
+  <button data-s="stays">🏠<br>Homestay</button>
+  <button data-s="driver">🧑‍✈️<br>Driver</button>
+  <button data-s="add">➕<br>Data dalo</button>
+  <button data-s="admin" id="navAdmin" class="hide">📊<br>Admin</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const cp=p=>String(p||"").replace(/[^\d+]/g,"");
+const same=(a,b)=>cp(a).length>=10&&cp(a).slice(-10)===cp(b).slice(-10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ls={get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const D=["Kufri","Mashobra","Naldehra","Chail","Mall Road","Sanjauli","Aur kahin"];
+const V=[{id:"mini",e:"🚗",n:"Mini",d:"Hatchback · 4 seat"},{id:"sedan",e:"🚘",n:"Sedan",d:"AC · 4 seat"},{id:"suv",e:"🚐",n:"SUV / Innova",d:"6-7 seat · family ke liye"}];
+const VN=Object.fromEntries(V.map(v=>[v.id,v.e+" "+v.n]));
+let db=null,user=null,admin=false,listings=[],reqs=[],rides=[],online=false,hkey="",skipped=new Set(),hidden=new Set();
+const f={name:ls.get("gn"),phone:ls.get("gp"),from:"Shimla (meri location)",to:"",veh:"mini",date:"",ppl:""};
+
+function show(s){
+  document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("hide",x.id!=="s-"+s));
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
+  scrollTo(0,0);
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>show(b.dataset.s));
+function msg(id,t,err){const m=$(id);if(!m)return;m.textContent=t;m.className="msg"+(err?" err":"")}
+function stars(ph){const x=rides.filter(r=>r.rating&&same(r.dPhone,ph));return x.length?"⭐ "+(x.reduce((a,r)=>a+r.rating,0)/x.length).toFixed(1)+" ("+x.length+")":"⭐ Naya driver"}
+function callA(ph,t){const a=el("a","btn sm",t||"📞 Call");a.href="tel:"+cp(ph);return a}
+
+async function saveDoc(path,obj,m){
+  try{if(db){if(user&&!obj.uid)obj.uid=user.uid;await db.doc(path).set(obj)}return true}
+  catch(e){msg(m,"Save nahi hua. Sign in karke dobara try karo.",true);return false}
+}
+async function saveRide(r,m){
+  if(!(await saveDoc("rides/"+r.id,r,m)))return false;
+  if(!rides.some(x=>x.id===r.id))rides.unshift(r);
+  refresh();return true;
+}
+function refresh(){renderHome();renderDriver()}
+
+/* ---------- Guest home ---------- */
+function activeRide(){
+  if(!user)return null;
+  return rides.filter(r=>r.uid===user.uid&&r.status!=="cancel"&&!(r.status==="done"&&(r.rating||skipped.has(r.id)))).sort((a,b)=>b.at-a.at)[0]||null;
+}
+function renderHome(){
+  const r=activeRide(),k=r?r.id+r.status:"idle";
+  if(k===hkey)return;hkey=k;
+  const s=$("sheet");s.replaceChildren();
+  if(!r)return idle(s);
+  if(r.status==="open")return searching(s,r);
+  if(r.status==="acc")return accepted(s,r);
+  done(s,r);
+}
+function inp(label,key,type,ph){
+  const w=el("div","fld");w.appendChild(el("label",null,label));
+  const i=el("input");i.value=f[key]||"";if(type)i.type=type;if(ph)i.placeholder=ph;
+  i.oninput=()=>{f[key]=i.value};w.appendChild(i);return w;
+}
+function idle(s){
+  s.appendChild(el("h2",null,"Kahan jaana hai?"));
+  s.appendChild(inp("📍 Pickup","from"));
+  const ch=el("div","chips");
+  D.forEach(n=>{const b=el("button","chip"+(f.to===n?" on":""),n);b.onclick=()=>{f.to=n;ch.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b))};ch.appendChild(b)});
+  s.appendChild(ch);
+  const vs=el("div","veh");
+  V.forEach(v=>{
+    const c=el("div","vc"+(f.veh===v.id?" on":""));
+    c.appendChild(el("div","e",v.e));
+    const t=el("div");t.appendChild(el("b",null,v.n));t.appendChild(el("span",null,v.d+" · fare driver se tay"));c.appendChild(t);
+    c.onclick=()=>{f.veh=v.id;vs.querySelectorAll(".vc").forEach(x=>x.classList.toggle("on",x===c))};
+    vs.appendChild(c);
+  });
+  s.appendChild(vs);
+  s.appendChild(inp("Aapka naam","name"));
+  s.appendChild(inp("Phone number","phone","tel"));
+  const g=el("div","g2");g.appendChild(inp("Kab (date, time)","date"));g.appendChild(inp("Log","ppl","number"));s.appendChild(g);
+  const b=el("button","btn","Ride book karo");s.appendChild(b);
+  const m=el("div","msg");m.id="hMsg";s.appendChild(m);
+  const hs=allL().filter(x=>x.type==="homestay").slice(0,5);
+  if(hs.length){
+    s.appendChild(el("h3",null,"🏠 Top homestays"));
+    const hr=el("div","hscroll");
+    hs.forEach(x=>{const c=el("div","mini");c.appendChild(cover(x));c.appendChild(el("b",null,x.name));c.appendChild(el("div","mut",x.price||x.area||""));c.onclick=()=>show("stays");hr.appendChild(c)});
+    s.appendChild(hr);
+  }
+  b.onclick=async()=>{
+    if(!f.to){msg("hMsg","Pehle destination chuno.",true);return}
+    if(!f.name.trim()||cp(f.phone).length<10){msg("hMsg","Naam aur sahi phone number daalo.",true);return}
+    ls.set("gn",f.name);ls.set("gp",f.phone);
+    await saveRide({id:uid(),at:Date.now(),status:"open",name:f.name.trim(),phone:f.phone.trim(),from:f.from||"Shimla",to:f.to,veh:f.veh,date:f.date,people:f.ppl},"hMsg");
+  };
+}
+function searching(s,r){
+  const w=el("div","ctr");
+  w.appendChild(el("div","radar","🚖"));
+  w.appendChild(el("h2",null,"Driver dhundh rahe hain..."));
+  w.appendChild(el("div","mut","Shimla → "+r.to+" · "+VN[r.veh]));
+  w.appendChild(el("div","mut","Aas-paas ke drivers ko request bhej di gayi hai."));
+  w.appendChild(el("h3",null,"Zyada der lage toh:"));
+  const wa=el("a","btn","📲 WhatsApp par request bhejo");
+  wa.href="https://wa.me/?text="+encodeURIComponent("Taxi chahiye: Shimla → "+r.to+", "+VN[r.veh]+(r.date?", "+r.date:"")+(r.people?", "+r.people+" log":"")+". Call karo: "+r.phone);
+  wa.target="_blank";wa.rel="noopener";w.appendChild(wa);
+  const ls2=el("button","btn ghost","🚕 Taxi walon ko seedha call karo");ls2.onclick=()=>show("stays");w.appendChild(ls2);
+  const c=el("button","btn ghost","Cancel karo");c.onclick=()=>{r.status="cancel";saveRide(r,"hMsg")};w.appendChild(c);
+  const m=el("div","msg");m.id="hMsg";w.appendChild(m);
+  s.appendChild(w);
+}
+function accepted(s,r){
+  s.appendChild(el("h2",null,"Driver aa raha hai 🚕"));
+  const c=el("div","card tx"),row=el("div","row");
+  row.appendChild(el("div","av",(r.dName||"?").charAt(0).toUpperCase()));
+  const t=el("div");t.appendChild(el("div","name",r.dName));t.appendChild(el("div","mut",stars(r.dPhone)+" · "+VN[r.veh]));row.appendChild(t);
+  c.appendChild(row);s.appendChild(c);
+  s.appendChild(el("div","mut","Trip: "+r.from+" → "+r.to));
+  const a=callA(r.dPhone,"📞 Driver ko call karo");a.style.marginRight="0";a.className="btn";s.appendChild(a);
+}
+function done(s,r){
+  const w=el("div","ctr");
+  w.appendChild(el("h2",null,"Trip poori ho gayi 🎉"));
+  w.appendChild(el("div","mut",(r.dName||"Driver")+" ko rate karo"));
+  const st=el("div","stars");
+  [1,2,3,4,5].forEach(n=>{const b=el("button",null,"⭐");b.onclick=()=>{r.rating=n;saveRide(r,"hMsg")};st.appendChild(b)});
+  w.appendChild(st);
+  const sk=el("button","btn ghost","Skip karo");sk.onclick=()=>{skipped.add(r.id);hkey="";renderHome()};w.appendChild(sk);
+  s.appendChild(w);
+}
+
+/* ---------- Driver ---------- */
+function rideCard(r,mode){
+  const c=el("div","card tx"),top=el("div","row");
+  top.appendChild(el("span","name","Shimla → "+r.to));
+  top.appendChild(el("span","tag",VN[r.veh]||"🚗"));
+  c.appendChild(top);
+  c.appendChild(el("div","mut","Guest: "+r.name));
+  const b=[r.date&&"📅 "+r.date,r.people&&"👥 "+r.people].filter(Boolean).join("  ");
+  if(b)c.appendChild(el("div","mut",b));
+  const row=el("div","row");row.style.marginTop="10px";
+  if(mode==="open"){
+    const a=el("button","btn sm","✅ Accept");a.onclick=()=>accept(r);row.appendChild(a);
+    const x=el("button","btn sm ghost","Skip");x.onclick=()=>{hidden.add(r.id);renderDriver()};row.appendChild(x);
+  }else{
+    row.appendChild(callA(r.phone,"📞 Guest ko call"));
+    if(r.status==="acc"){const d=el("button","btn sm ghost","🏁 Trip poori");d.onclick=()=>{r.status="done";saveRide(r,"dMsg")};row.appendChild(d)}
+    else row.appendChild(el("span","tag","🏁 Poori"+(r.rating?" · "+"⭐".repeat(r.rating):"")));
+  }
+  c.appendChild(row);return c;
+}
+function accept(r){
+  const n=$("dName").value.trim(),p=$("dPhone").value.trim();
+  if(!n||cp(p).length<10){msg("dMsg","Pehle upar apna naam aur phone daalo.",true);return}
+  const cur=rides.find(x=>x.id===r.id)||r;
+  if(cur.status!=="open"){msg("dMsg","Ye ride kisi aur ne le li.",true);return}
+  cur.status="acc";cur.dName=n;cur.dPhone=p;cur.dUid=user&&user.uid;msg("dMsg","✅ Ride accept ho gayi. Guest ko call karo.");saveRide(cur,"dMsg");
+}
+function fill(id,arr,mk,empty){const b=$(id);b.replaceChildren();if(!arr.length)b.appendChild(el("div","empty",empty));arr.forEach(x=>b.appendChild(mk(x)))}
+function renderDriver(){
+  renderBk();
+  const o=$("onl");
+  o.textContent=online?"🟢 Online hain. Offline jao":"🔴 Offline hain. Online jao";
+  fill("openRides",online?rides.filter(r=>r.status==="open"&&!hidden.has(r.id)):[],r=>rideCard(r,"open"),online?"Abhi koi nayi request nahi. Intezaar karo...":"Requests dekhne ke liye Online jao.");
+  fill("myJobs",rides.filter(r=>r.status!=="open"&&r.status!=="cancel"&&(user&&r.dUid===user.uid)),r=>rideCard(r,"job"),"Is number se koi ride nahi.");
+  fill("reqList",reqs,r=>card(r,"req"),"Abhi koi homestay requirement nahi.");
+}
+$("onl").onclick=()=>{online=!online;renderDriver()};
+$("dName").value=ls.get("dn");$("dPhone").value=ls.get("dp");
+["dName","dPhone"].forEach(i=>$(i).oninput=()=>{ls.set(i==="dName"?"dn":"dp",$(i).value);renderDriver()});
+
+/* ---------- Listings ---------- */
+function card(d,kind){
+  const c=el("div","card "+(d.type==="taxi"?"tx":"hs")),top=el("div","row");
+  if(kind==="listing"&&d.type==="homestay")c.appendChild(cover(d));
+  top.appendChild(el("div","av",(d.name||"?").trim().charAt(0).toUpperCase()));
+  top.appendChild(el("span","name",d.name||"Naam nahi"));
+  top.appendChild(el("span","tag",d.type==="taxi"?"🚕 Taxi":"🏠 Homestay"));
+  if(d.demo)top.appendChild(el("span","tag","DEMO"));
+  c.appendChild(top);
+  const lines=kind==="listing"?[d.area&&"📍 "+d.area,d.price,d.detail,d.note]:[d.date&&"📅 "+d.date,d.people&&"👥 "+d.people+" log",d.note];
+  lines.filter(Boolean).forEach(t=>c.appendChild(el("div","mut",t)));
+  const r=el("div","row");r.style.marginTop="10px";
+  const ph=cp(d.phone);
+  if(ph){
+    r.appendChild(callA(ph));
+    const w=el("a","btn sm ghost","WhatsApp");w.href="https://wa.me/"+ph.replace(/^\+/,"").replace(/^(\d{10})$/,"91$1");w.target="_blank";w.rel="noopener";r.appendChild(w);
+  }
+  if(kind==="listing"&&d.type==="homestay"){const bk=el("button","btn sm","📅 Book karo");bk.onclick=()=>openBook(d);r.appendChild(bk)}
+  if(admin||(user&&d.uid===user.uid)){const x=el("button","btn sm ghost","Hatao");x.style.color="var(--warn)";x.onclick=async()=>{try{if(db)await db.doc((kind==="listing"?"listings/":"requests/")+d.id).delete()}catch(e){}};r.appendChild(x)}
+  c.appendChild(r);return c;
+}
+const DEMO=[
+{id:"d1",type:"homestay",name:"Deodar View Homestay",phone:"9800000001",area:"Mashobra",price:"₹1,800 / raat",detail:"3 room · Geyser · Parking · Mountain view",rating:"4.6"},
+{id:"d2",type:"homestay",name:"Pine Valley Stay",phone:"9800000002",area:"Kufri",price:"₹2,200 / raat",detail:"4 room · Bonfire · Kitchen · Family friendly",rating:"4.5"},
+{id:"d3",type:"homestay",name:"Mall Road Comfort Inn",phone:"9800000003",area:"Mall Road",price:"₹1,500 / raat",detail:"2 room · WiFi · Heater · Mall Road ke paas",rating:"4.3"},
+{id:"d4",type:"homestay",name:"Chail Cottage",phone:"9800000004",area:"Chail",price:"₹2,800 / raat",detail:"Cottage · Garden · Breakfast included",rating:"4.8"},
+{id:"d5",type:"taxi",name:"Rajesh Taxi Service",phone:"9800000005",area:"Sanjauli",detail:"Innova · Swift Dzire"},
+{id:"d6",type:"taxi",name:"Mohan Cab",phone:"9800000006",area:"Mall Road",detail:"Alto · Swift"},
+{id:"d7",type:"taxi",name:"Himachal Travels",phone:"9800000007",area:"Kufri",detail:"Tempo Traveller · Innova"}
+].map(d=>({...d,demo:1,at:0}));
+const allL=()=>listings.length<5?listings.concat(DEMO):listings;
+const GR=["#0f766e,#14b8a6","#b45309,#f59e0b","#4338ca,#818cf8","#be123c,#fb7185","#166534,#4ade80"];
+function cover(d){
+  const h=[...(d.name||"x")].reduce((a,c)=>a+c.charCodeAt(0),0)%GR.length;
+  const v=el("div","cover");v.style.background="linear-gradient(135deg,"+GR[h]+")";
+  v.appendChild(el("span","ce","🏔️"));
+  if(d.rating)v.appendChild(el("span","rt","⭐ "+d.rating));
+  if(d.area)v.appendChild(el("span","ar","📍 "+d.area));
+  return v;
+}
+function renderList(){
+  renderAdmin();
+  const t=$("fType").value,q=$("fQ").value.trim().toLowerCase();
+  fill("list",allL().filter(d=>(!t||d.type===t)&&(!q||[d.name,d.area,d.price,d.detail].join(" ").toLowerCase().includes(q))),d=>card(d,"listing"),"Abhi koi listing nahi. 'Data dalo' se pehli listing add karo.");
+}
+$("fType").onchange=renderList;$("fQ").oninput=renderList;
+["Sab","Kufri","Mashobra","Naldehra","Chail","Mall Road","Sanjauli"].forEach((n,i)=>{
+  const b=el("button","chip"+(i?"":" on"),n);
+  b.onclick=()=>{$("fQ").value=i?n:"";document.querySelectorAll("#chips .chip").forEach(x=>x.classList.toggle("on",x===b));renderList()};
+  $("chips").appendChild(b);
+});
+$("aSave").onclick=async()=>{
+  const d={id:uid(),at:Date.now(),type:$("aType").value,name:$("aName").value.trim(),phone:$("aPhone").value.trim(),area:$("aArea").value.trim(),price:$("aPrice").value.trim(),detail:$("aDet").value.trim(),note:$("aNote").value.trim()};
+  if(!d.name||cp(d.phone).length<10){msg("aMsg","Naam aur sahi phone number zaroori hai.",true);return}
+  if(await saveDoc("listings/"+d.id,d,"aMsg")){
+    if(!listings.some(x=>x.id===d.id))listings.unshift(d);renderList();
+    msg("aMsg","✅ Listing add ho gayi!");["aName","aPhone","aArea","aPrice","aDet","aNote"].forEach(i=>$(i).value="");
+  }
+};
+$("nSave").onclick=async()=>{
+  const d={id:uid(),at:Date.now(),type:"homestay",name:$("nName").value.trim(),phone:$("nPhone").value.trim(),date:$("nDate").value.trim(),people:$("nPpl").value.trim(),note:$("nNote").value.trim()};
+  if(!d.name||cp(d.phone).length<10){msg("nMsg","Naam aur sahi phone number zaroori hai.",true);return}
+  if(await saveDoc("requests/"+d.id,d,"nMsg")){
+    if(!reqs.some(x=>x.id===d.id))reqs.unshift(d);renderDriver();
+    msg("nMsg","✅ Requirement bhej di. Homestay wale aapko call karenge.");["nName","nPhone","nDate","nPpl","nNote"].forEach(i=>$(i).value="");
+  }
+};
+
+let bks=[],bkSel=null;
+function openBook(d){
+  bkSel=d;$("bk").classList.remove("hide");$("bkT").textContent="🏠 "+d.name+" mein booking";
+  $("bName").value=f.name;$("bPhone").value=f.phone;msg("bMsg","");$("bk").scrollIntoView({behavior:"smooth"});
+}
+$("bCancel").onclick=()=>{$("bk").classList.add("hide");bkSel=null};
+$("bSave").onclick=async()=>{
+  if(!bkSel)return;
+  const b={id:uid(),at:Date.now(),status:"open",hsId:bkSel.id,hsName:bkSel.name,hsPhone:bkSel.phone,hsUid:bkSel.uid||"",inn:$("bIn").value,out:$("bOut").value,people:$("bPpl").value,name:$("bName").value.trim(),phone:$("bPhone").value.trim()};
+  if(!b.inn||!b.out||b.out<=b.inn){msg("bMsg","Check-in aur check-out date sahi chuno.",true);return}
+  if(!b.name||cp(b.phone).length<10){msg("bMsg","Naam aur sahi phone number daalo.",true);return}
+  if(await saveDoc("bookings/"+b.id,b,"bMsg")){
+    f.name=b.name;f.phone=b.phone;ls.set("gn",b.name);ls.set("gp",b.phone);
+    if(!bks.some(x=>x.id===b.id))bks.unshift(b);
+    $("bk").classList.add("hide");bkSel=null;hkey="";renderBk();renderHome();$("myBk").scrollIntoView({behavior:"smooth"});
+  }
+};
+async function saveBk(b){if(await saveDoc("bookings/"+b.id,b,"dMsg"))renderBk()}
+function renderBk(){
+  const L={open:"⏳ Owner ka jawab baaki",acc:"✅ Confirm",rej:"❌ Reject"};
+  fill("myBk",bks.filter(b=>user&&b.uid===user.uid),b=>{
+    const c=el("div","card hs"),t=el("div","row");
+    t.appendChild(el("span","name",b.hsName));t.appendChild(el("span","tag",L[b.status]));c.appendChild(t);
+    c.appendChild(el("div","mut","📅 "+b.inn+" → "+b.out+" · 👥 "+(b.people||"-")));
+    if(b.status==="acc"){c.appendChild(el("div","mut","Owner ko call karke details pakki karo."));const r=el("div","row");r.style.marginTop="10px";r.appendChild(callA(b.hsPhone,"📞 Owner ko call"));c.appendChild(r)}
+    return c;
+  },f.phone?"Is number se koi booking nahi.":"Booking karne ke baad yahan status dikhega.");
+  fill("ownBk",bks.filter(b=>user&&b.hsUid===user.uid),b=>{
+    const c=el("div","card hs"),t=el("div","row");
+    t.appendChild(el("span","name",b.name));t.appendChild(el("span","tag",L[b.status].replace("Owner ka jawab baaki","Naya")));c.appendChild(t);
+    c.appendChild(el("div","mut","🏠 "+b.hsName+" · 📅 "+b.inn+" → "+b.out+" · 👥 "+(b.people||"-")));
+    const r=el("div","row");r.style.marginTop="10px";r.appendChild(callA(b.phone,"📞 Guest ko call"));
+    if(b.status==="open"){
+      const a=el("button","btn sm","✅ Accept");a.onclick=()=>{b.status="acc";saveBk(b)};r.appendChild(a);
+      const x=el("button","btn sm ghost","Reject");x.onclick=()=>{b.status="rej";saveBk(b)};r.appendChild(x);
+    }
+    c.appendChild(r);return c;
+  },$("dPhone").value?"Is number ki homestay par koi booking nahi.":"Upar apna phone number daalo (wahi jo listing mein diya tha).");
+  renderAdmin();
+}
+async function rm(coll,id){
+  try{if(db)await db.doc(coll+"/"+id).delete()}catch(e){return}
+  if(coll==="listings")listings=listings.filter(x=>x.id!==id);
+  if(coll==="requests")reqs=reqs.filter(x=>x.id!==id);
+  if(coll==="rides")rides=rides.filter(x=>x.id!==id);
+  if(coll==="bookings")bks=bks.filter(x=>x.id!==id);
+  hkey="";refresh();renderList();
+}
+function renderAdmin(){
+  if(!admin)return;
+  const cnt=(a,s)=>a.filter(x=>x.status===s).length;
+  const S=[["🏠 Homestay",listings.filter(x=>x.type==="homestay").length],["🚕 Taxi",listings.filter(x=>x.type==="taxi").length],["🚖 Total rides",rides.length],["✅ Poori rides",cnt(rides,"done")],["⏳ Khuli rides",cnt(rides,"open")],["📅 Bookings",bks.length],["✅ Confirm bookings",cnt(bks,"acc")],["📝 Requirements",reqs.length]];
+  const sb=$("stats");sb.replaceChildren();
+  S.forEach(([l,n])=>{const c=el("div","stc");c.appendChild(el("b",null,n));c.appendChild(el("span","mut",l));sb.appendChild(c)});
+  const line=(t,s,coll,id,ph)=>{
+    const c=el("div","card");c.appendChild(el("div","name",t));c.appendChild(el("div","mut",s));
+    const r=el("div","row");r.style.marginTop="8px";
+    if(ph)r.appendChild(callA(ph));
+    const x=el("button","btn sm ghost","Hatao");x.style.color="var(--warn)";x.onclick=()=>rm(coll,id);r.appendChild(x);
+    c.appendChild(r);return c;
+  };
+  fill("admRides",rides,r=>line("Shimla → "+r.to+" · "+r.status,r.name+(r.dName?" · Driver: "+r.dName:""),"rides",r.id,r.phone),"Koi ride nahi.");
+  fill("admBk",bks,b=>line(b.hsName+" · "+b.status,b.name+" · "+b.inn+" → "+b.out,"bookings",b.id,b.phone),"Koi booking nahi.");
+  fill("admReq",reqs,d=>line(d.name,(d.date||"")+" · "+(d.people||"-")+" log","requests",d.id,d.phone),"Koi requirement nahi.");
+  fill("admList",listings,d=>line(d.name,(d.type==="taxi"?"🚕 ":"🏠 ")+(d.area||""),"listings",d.id,d.phone),"Koi asli listing nahi (demo dikh rahe hain).");
+}
+function sorted(snap){return snap.docs.map(s=>({...s.data(),id:s.id})).sort((a,b)=>(b.at||0)-(a.at||0))}
+renderHome();renderDriver();renderList();
+
+/* ---------- Language: Hindi / English ---------- */
+let lang=ls.get("lang")||"hi";
+const TR={};
+[["🚖 Vaya Tours","🚖 शिमला राइड","🚖 Vaya Tours"],["🏠 Homestay aur taxi listings","🏠 होमस्टे और टैक्सी लिस्टिंग","🏠 Homestays & taxi listings"],
+["Sab","सब","All"],["🚕 Taxi","🚕 टैक्सी","🚕 Taxi"],["🏠 Homestay","🏠 होमस्टे","🏠 Homestay"],["Homestay","होमस्टे","Homestay"],
+["Kufri","कुफरी","Kufri"],["Mashobra","मशोबरा","Mashobra"],["Naldehra","नलदेहरा","Naldehra"],["Chail","चैल","Chail"],["Mall Road","माल रोड","Mall Road"],["Sanjauli","संजौली","Sanjauli"],["Aur kahin","और कहीं","Somewhere else"],
+["Area ya naam","इलाका या नाम","Area or name"],["Check-in","चेक-इन","Check-in"],["Check-out","चेक-आउट","Check-out"],["Kitne log","कितने लोग","Guests"],
+["Aapka naam","आपका नाम","Your name"],["Phone number","फ़ोन नंबर","Phone number"],["Booking request bhejo","बुकिंग रिक्वेस्ट भेजें","Send booking request"],["Cancel","रद्द करें","Cancel"],
+["Meri bookings","मेरी बुकिंग","My bookings"],["Homestay chahiye? Requirement bhejo","होमस्टे चाहिए? ज़रूरत भेजें","Need a homestay? Send your requirement"],
+["Naam","नाम","Name"],["Phone","फ़ोन","Phone"],["Kab (date)","कब (तारीख़)","When (date)"],["Log","लोग","Guests"],["Budget / details","बजट / ब्योरा","Budget / details"],["Requirement bhejo","ज़रूरत भेजें","Send requirement"],
+["🧑‍✈️ Driver / 🏠 Owner","🧑‍✈️ ड्राइवर / 🏠 ओनर","🧑‍✈️ Driver / 🏠 Owner"],["🔴 Offline hain. Online jao","🔴 आप ऑफ़लाइन हैं। ऑनलाइन जाएँ","🔴 You are offline. Go online"],["🟢 Online hain. Offline jao","🟢 आप ऑनलाइन हैं। ऑफ़लाइन जाएँ","🟢 You are online. Go offline"],
+["Nayi ride requests","नई राइड रिक्वेस्ट","New ride requests"],["Meri rides","मेरी राइड","My rides"],["🏠 Homestay booking requests (owner)","🏠 होमस्टे बुकिंग रिक्वेस्ट (ओनर)","🏠 Homestay booking requests (owner)"],["Homestay requirements","होमस्टे की ज़रूरतें","Homestay requirements"],
+["➕ Apni listing dalo","➕ अपनी लिस्टिंग डालें","➕ Add your listing"],["Aap kya hain?","आप कौन हैं?","Who are you?"],["🚕 Taxi driver","🚕 टैक्सी ड्राइवर","🚕 Taxi driver"],["🏠 Homestay owner","🏠 होमस्टे ओनर","🏠 Homestay owner"],
+["Area (Mall Road, Kufri...)","इलाका (माल रोड, कुफरी...)","Area (Mall Road, Kufri...)"],["Rate (optional)","रेट (ज़रूरी नहीं)","Rate (optional)"],["Gaadi ka type / rooms aur facilities","गाड़ी का प्रकार / कमरे और सुविधाएँ","Vehicle type / rooms & facilities"],["Aur kuch","और कुछ","Anything else"],["Listing save karo","लिस्टिंग सेव करें","Save listing"],
+["Ride","राइड","Ride"],["Driver","ड्राइवर","Driver"],["Data dalo","डेटा डालें","Add data"],["Admin","एडमिन","Admin"],
+["Kahan jaana hai?","कहाँ जाना है?","Where to?"],["📍 Pickup","📍 पिकअप","📍 Pickup"],["Kab (date, time)","कब (तारीख़, समय)","When (date, time)"],["Ride book karo","राइड बुक करें","Book ride"],
+["Pehle destination chuno.","पहले मंज़िल चुनें।","Please choose a destination first."],["Naam aur sahi phone number daalo.","नाम और सही फ़ोन नंबर डालें।","Enter your name and a valid phone number."],["Naam aur sahi phone number zaroori hai.","नाम और सही फ़ोन नंबर ज़रूरी है।","Name and a valid phone number are required."],
+["Mini","मिनी","Mini"],["Sedan","सेडान","Sedan"],["SUV / Innova","एसयूवी / इनोवा","SUV / Innova"],["🚗 Mini","🚗 मिनी","🚗 Mini"],["🚘 Sedan","🚘 सेडान","🚘 Sedan"],["🚐 SUV / Innova","🚐 एसयूवी / इनोवा","🚐 SUV / Innova"],
+["Hatchback","हैचबैक","Hatchback"],["4 seat","4 सीट","4 seats"],["fare driver se tay","किराया ड्राइवर से तय","fare agreed with driver"],["AC","एसी","AC"],["6-7 seat","6-7 सीट","6-7 seats"],["family ke liye","परिवार के लिए","for families"],
+["🏠 Top homestays","🏠 टॉप होमस्टे","🏠 Top homestays"],["Driver dhundh rahe hain...","ड्राइवर ढूँढ रहे हैं...","Finding a driver..."],["Aas-paas ke drivers ko request bhej di gayi hai.","आस-पास के ड्राइवरों को रिक्वेस्ट भेज दी गई है।","Your request was sent to nearby drivers."],
+["Zyada der lage toh:","ज़्यादा देर लगे तो:","If it takes too long:"],["📲 WhatsApp par request bhejo","📲 WhatsApp पर रिक्वेस्ट भेजें","📲 Send request on WhatsApp"],["🚕 Taxi walon ko seedha call karo","🚕 टैक्सी वालों को सीधे कॉल करें","🚕 Call taxi drivers directly"],["Cancel karo","रद्द करें","Cancel"],
+["Driver aa raha hai 🚕","ड्राइवर आ रहा है 🚕","Driver is on the way 🚕"],["📞 Driver ko call karo","📞 ड्राइवर को कॉल करें","📞 Call driver"],["Trip poori ho gayi 🎉","यात्रा पूरी हो गई 🎉","Trip completed 🎉"],["Skip karo","छोड़ें","Skip"],["Skip","छोड़ें","Skip"],
+["✅ Accept","✅ स्वीकार करें","✅ Accept"],["Reject","अस्वीकार करें","Reject"],["📞 Guest ko call","📞 ग्राहक को कॉल","📞 Call guest"],["🏁 Trip poori","🏁 यात्रा पूरी","🏁 Trip done"],["🏁 Poori","🏁 पूरी","🏁 Done"],
+["📞 Call","📞 कॉल","📞 Call"],["Hatao","हटाएँ","Remove"],["📅 Book karo","📅 बुक करें","📅 Book now"],["Naam nahi","नाम नहीं","No name"],["DEMO","डेमो","DEMO"],["⭐ Naya driver","⭐ नया ड्राइवर","⭐ New driver"],
+["Save nahi hua. Sign in karke dobara try karo.","सेव नहीं हुआ। साइन इन करके दोबारा कोशिश करें।","Could not save. Sign in and try again."],["Pehle upar apna naam aur phone daalo.","पहले ऊपर अपना नाम और फ़ोन डालें।","First enter your name and phone above."],["Ye ride kisi aur ne le li.","यह राइड किसी और ने ले ली।","This ride was taken by another driver."],["✅ Ride accept ho gayi. Guest ko call karo.","✅ राइड स्वीकार हो गई। ग्राहक को कॉल करें।","✅ Ride accepted. Call the guest."],
+["Requests dekhne ke liye Online jao.","रिक्वेस्ट देखने के लिए ऑनलाइन जाएँ।","Go online to see requests."],["Abhi koi nayi request nahi. Intezaar karo...","अभी कोई नई रिक्वेस्ट नहीं। इंतज़ार करें...","No new requests yet. Please wait..."],["Is number se koi ride nahi.","इस नंबर से कोई राइड नहीं।","No rides for this number."],["Abhi koi homestay requirement nahi.","अभी कोई होमस्टे ज़रूरत नहीं।","No homestay requirements yet."],
+["Abhi koi listing nahi. 'Data dalo' se pehli listing add karo.","अभी कोई लिस्टिंग नहीं। 'डेटा डालें' से पहली लिस्टिंग जोड़ें।","No listings yet. Add the first one from 'Add data'."],["✅ Listing add ho gayi!","✅ लिस्टिंग जुड़ गई!","✅ Listing added!"],["✅ Requirement bhej di. Homestay wale aapko call karenge.","✅ ज़रूरत भेज दी गई। होमस्टे वाले आपको कॉल करेंगे।","✅ Requirement sent. Homestay owners will call you."],
+["Check-in aur check-out date sahi chuno.","चेक-इन और चेक-आउट की सही तारीख़ चुनें।","Choose valid check-in and check-out dates."],["⏳ Owner ka jawab baaki","⏳ ओनर का जवाब बाकी","⏳ Waiting for owner"],["✅ Confirm","✅ कन्फ़र्म","✅ Confirmed"],["❌ Reject","❌ अस्वीकार","❌ Rejected"],["⏳ Naya","⏳ नया","⏳ New"],
+["Owner ko call karke details pakki karo.","ओनर को कॉल करके ब्योरा पक्का करें।","Call the owner to confirm details."],["📞 Owner ko call","📞 ओनर को कॉल","📞 Call owner"],["Is number se koi booking nahi.","इस नंबर से कोई बुकिंग नहीं।","No bookings for this number."],["Booking karne ke baad yahan status dikhega.","बुकिंग के बाद यहाँ स्टेटस दिखेगा।","Your booking status will show here."],["Is number ki homestay par koi booking nahi.","इस नंबर की होमस्टे पर कोई बुकिंग नहीं।","No bookings for this number's homestay."],
+["Upar apna phone number daalo (wahi jo listing mein diya tha).","ऊपर अपना फ़ोन नंबर डालें (वही जो लिस्टिंग में दिया था)।","Enter your phone number above (the one used in your listing)."],["Shared database connect nahi hui. Jo data aap dalenge sirf is screen par dikhega.","डेटाबेस जुड़ा नहीं है। आप जो डेटा डालेंगे वह सिर्फ़ इसी स्क्रीन पर दिखेगा।","Shared database is not connected. Data you add will only show on this screen."]
+].forEach(a=>TR[a[0]]=[a[1],a[2]]);
+[["Google se login karein","Google से लॉगिन करें","Continue with Google"],["Login karein","लॉगिन करें","Log in"],["Naya account banayein","नया अकाउंट बनाएँ","Create new account"],["Account banayein","अकाउंट बनाएँ","Create account"],["Pehle se account hai? Login karein","पहले से अकाउंट है? लॉगिन करें","Already have an account? Log in"],["Password bhool gaye?","पासवर्ड भूल गए?","Forgot password?"],["ya","या","or"],["Email","ईमेल","Email"],["Password (kam se kam 6 akshar)","पासवर्ड (कम से कम 6 अक्षर)","Password (at least 6 characters)"],["Shimla taxi aur homestay","शिमला टैक्सी और होमस्टे","Shimla taxi & homestay"],["Logout karein","लॉगआउट करें","Log out"],["Sahi email aur kam se kam 6 akshar ka password daalein.","सही ईमेल और कम से कम 6 अक्षर का पासवर्ड डालें।","Enter a valid email and a password of at least 6 characters."],["Pehle upar email daalein.","पहले ऊपर ईमेल डालें।","Enter your email above first."],["Password reset ka link email par bhej diya.","पासवर्ड रीसेट का लिंक ईमेल पर भेज दिया।","Password reset link sent to your email."],["Email ya password galat hai.","ईमेल या पासवर्ड गलत है।","Email or password is wrong."],["Is email se account pehle se hai. Login karein.","इस ईमेल से अकाउंट पहले से है। लॉगिन करें।","An account with this email already exists. Please log in."],["Password kam se kam 6 akshar ka rakhein.","पासवर्ड कम से कम 6 अक्षर का रखें।","Password must be at least 6 characters."],["Internet check karein.","इंटरनेट जाँचें।","Check your internet."],["Login nahi ho paya. Dobara try karein.","लॉगिन नहीं हो पाया। दोबारा कोशिश करें।","Could not log in. Please try again."]].forEach(a=>TR[a[0]]=[a[1],a[2]]);
+const RX=[[/^Guest: (.*)$/,"ग्राहक: $1","Guest: $1"],[/^(.*) ko rate karo$/,"$1 को रेटिंग दें","Rate $1"],[/^🏠 (.*) mein booking$/,"🏠 $1 में बुकिंग","🏠 Book $1"],[/^Trip: (.*)$/,"यात्रा: $1","Trip: $1"]];
+const pick=v=>v[lang==="hi"?0:1];
+function tx(s){
+  const k=s.trim();if(!k)return s;
+  if(TR[k])return s.replace(k,()=>pick(TR[k]));
+  if(k.includes(" · ")){const p=k.split(" · "),o=p.map(x=>TR[x]?pick(TR[x]):x);if(o.join()!==p.join())return s.replace(k,()=>o.join(" · "))}
+  for(const [re,h,e] of RX){const m=k.match(re);if(m)return s.replace(k,()=>(lang==="hi"?h:e).replace(/\$(\d)/g,(_,i)=>m[i]))}
+  return s;
+}
+const OR=new WeakMap();
+function app(n){
+  const r=OR.get(n),o=r&&n.nodeValue===r.t?r.o:n.nodeValue,t=tx(o);
+  OR.set(n,{o,t});if(t!==n.nodeValue)n.nodeValue=t;
+}
+function sweep(root){
+  if(root.nodeType===3){app(root);return}
+  if(root.nodeType!==1)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){if(/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))continue;app(n)}
+  root.querySelectorAll("[placeholder]").forEach(e=>{if(!e.dataset.o)e.dataset.o=e.placeholder;e.placeholder=tx(e.dataset.o)});
+}
+new MutationObserver(ms=>ms.forEach(m=>{if(m.type==="characterData")app(m.target);else m.addedNodes.forEach(sweep)})).observe(document.body,{childList:true,subtree:true,characterData:true});
+function setLang(l){lang=l;ls.set("lang",l);document.documentElement.lang=l;$("lang").textContent=l==="hi"?"EN":"हिं";sweep(document.body)}
+$("lang").onclick=()=>setLang(lang==="hi"?"en":"hi");
+setLang(lang);
+const ADMIN_EMAIL="jatinthakur88647@gmail.com"; // yahan apna Google email likho
+let unsub=[];
+try{firebase.initializeApp({apiKey:"AIzaSyBtHez5euJqv2OqYLXVKGeSBMhnXAIBNj0",authDomain:"vaya-tours-4f2a1.firebaseapp.com",projectId:"vaya-tours-4f2a1",storageBucket:"vaya-tours-4f2a1.firebasestorage.app",messagingSenderId:"1007767165878",appId:"1:1007767165878:web:c8f28395066d239b6d7f17"});db=firebase.firestore()}catch(e){db=null}
+function lmsg(t){$("lMsg").textContent=t}
+function errTxt(e){
+  const c=(e&&e.code)||"";
+  if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c))return "Email ya password galat hai.";
+  if(c==="auth/email-already-in-use")return "Is email se account pehle se hai. Login karein.";
+  if(c==="auth/weak-password")return "Password kam se kam 6 akshar ka rakhein.";
+  if(c==="auth/network-request-failed")return "Internet check karein.";
+  if(/popup-closed|cancelled-popup/.test(c))return "";
+  return "Login nahi ho paya. Dobara try karein.";
+}
+function startSync(){
+  const e=()=>{};
+  unsub.push(db.collection("listings").onSnapshot(x=>{listings=sorted(x);renderList()},e));
+  unsub.push(db.collection("requests").onSnapshot(x=>{reqs=sorted(x);renderDriver()},e));
+  unsub.push(db.collection("rides").onSnapshot(x=>{rides=sorted(x);refresh()},e));
+  unsub.push(db.collection("bookings").onSnapshot(x=>{bks=sorted(x);renderBk()},e));
+}
+if(!db){lmsg("Internet check karein.")}
+else{
+  const auth=firebase.auth();let signup=false;
+  $("gBtn").onclick=async()=>{lmsg("");try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){lmsg(errTxt(e))}};
+  $("lSwitch").onclick=()=>{signup=!signup;$("lBtn").textContent=signup?"Account banayein":"Login karein";$("lSwitch").textContent=signup?"Pehle se account hai? Login karein":"Naya account banayein"};
+  $("lBtn").onclick=async()=>{
+    const e=$("lEmail").value.trim(),p=$("lPass").value;lmsg("");
+    if(!e||p.length<6){lmsg("Sahi email aur kam se kam 6 akshar ka password daalein.");return}
+    try{signup?await auth.createUserWithEmailAndPassword(e,p):await auth.signInWithEmailAndPassword(e,p)}catch(x){lmsg(errTxt(x))}
+  };
+  $("lReset").onclick=async()=>{
+    const e=$("lEmail").value.trim();if(!e){lmsg("Pehle upar email daalein.");return}
+    try{await auth.sendPasswordResetEmail(e);lmsg("Password reset ka link email par bhej diya.")}catch(x){lmsg(errTxt(x))}
+  };
+  $("lout").onclick=()=>auth.signOut();
+  auth.onAuthStateChanged(u=>{
+    user=u;unsub.forEach(fn=>fn());unsub=[];hkey="";
+    if(!u){
+      listings=[];reqs=[];rides=[];bks=[];admin=false;
+      $("login").classList.remove("hide");$("navAdmin").classList.add("hide");show("home");
+    }else{
+      $("login").classList.add("hide");
+      admin=!!u.email&&u.emailVerified===true&&u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+      $("navAdmin").classList.toggle("hide",!admin);
+      $("acc").textContent="👤 "+(u.displayName||u.email||"");
+      if(!f.name&&u.displayName)f.name=u.displayName;
+      startSync();
+    }
+    refresh();renderList();renderBk();
+  });
+}
+
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
