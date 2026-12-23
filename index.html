@@ -65,6 +65,26 @@ textarea{min-height:64px}
 .logo{font-size:56px}
 .or{margin:12px 0;color:var(--mut)}
 .lang{z-index:60 !important}
+body{letter-spacing:.1px}
+.hero{padding:calc(20px + env(safe-area-inset-top,0px)) 18px 44px;background:linear-gradient(160deg,#0d0d0d 0%,#26210f 62%,#4b3a0e 100%);color:#fff}
+.brand{display:flex;align-items:center;gap:10px;padding-right:70px}
+.brand b{display:block;font-size:17px}.brand small{opacity:.7;font-size:12px}
+.bl{width:40px;height:40px;border-radius:11px;background:var(--y);color:#111;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:21px}
+.hero h1{font-size:27px;line-height:1.2;margin:20px 0 6px}
+.hero p{margin:0;opacity:.85;font-size:14px}
+.trust{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.trust span{font-size:12px;background:rgba(255,255,255,.13);padding:5px 11px;border-radius:99px}
+.seg{display:flex;background:var(--card);border-radius:13px;padding:4px;margin-bottom:16px}
+.seg button{flex:1;padding:11px 6px;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;border-radius:10px;cursor:pointer}
+.seg button.on{background:var(--y);color:#111}
+.sheet{box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+.card{border-radius:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.btn{border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.btn.sm,.btn.ghost{box-shadow:none}
+.vc{border-radius:16px}
+.payc{text-align:center;border-left:4px solid var(--y)}
+.qrw{background:#fff;padding:10px;border-radius:14px;display:inline-block;margin:12px 0 6px;line-height:0}
+.qrw svg{width:190px;height:190px}
 .note{font-size:13px;color:var(--mut);background:var(--card);border-radius:10px;padding:10px;margin:10px 16px}
 </style>
 <meta name="theme-color" content="#ffc83d">
@@ -75,6 +95,7 @@ textarea{min-height:64px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
 </head>
 <body>
 <div id="login" class="loginw"><div class="lbox">
@@ -92,24 +113,17 @@ textarea{min-height:64px}
 <div id="status" class="note hide"></div>
 
 <section id="s-home" class="screen">
-  <div class="mapw">
-    <div class="pill">🚖 Vaya Tours</div>
-    <svg class="map" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="400" height="260" fill="var(--map)"/>
-      <path d="M0 205 Q120 170 200 212 T400 190 V260 H0Z" fill="var(--park)"/>
-      <path d="M-10 60 Q100 92 190 40 T410 70" stroke="var(--water)" stroke-width="16" fill="none"/>
-      <g stroke="var(--road)" stroke-width="10" fill="none" stroke-linecap="round"><path d="M0 130H400"/><path d="M130 0V260"/><path d="M290 0L250 260"/><path d="M0 235L400 95" stroke-width="6"/></g>
-      <circle cx="200" cy="130" r="10" fill="var(--pin)" opacity=".2"><animate attributeName="r" values="10;32;10" dur="2s" repeatCount="indefinite"/></circle>
-      <circle cx="200" cy="130" r="8" fill="var(--pin)" stroke="#fff" stroke-width="3"/>
-      <text font-size="20"><animateMotion dur="9s" repeatCount="indefinite" path="M0 124H400"/>🚕</text>
-      <text font-size="20"><animateMotion dur="7s" repeatCount="indefinite" path="M124 0V260"/>🚖</text>
-    </svg>
+  <div class="hero">
+    <div class="brand"><span class="bl">V</span><div><b>Vaya Tours</b><small>Shimla Travel Desk</small></div></div>
+    <h1>Explore Shimla &amp; beyond</h1>
+    <p>Sightseeing, outstation cabs and local rides at fixed rates.</p>
+    <div class="trust"><span>✔ Fixed rates</span><span>✔ WhatsApp confirmation</span><span>✔ UPI advance</span></div>
   </div>
   <div class="sheet" id="sheet"></div>
 </section>
 
 <section id="s-stays" class="screen hide pad">
-  <h2>🏠 Homestay aur taxi listings</h2>
+  <h2>🏠 Stays & Hotels</h2>
   <div class="card hide" id="bk"><b id="bkT"></b>
     <div class="g2" style="margin-top:10px;grid-template-columns:1fr 1fr"><div class="fld"><label>Check-in</label><input id="bIn" type="date"></div><div class="fld"><label>Check-out</label><input id="bOut" type="date"></div></div>
     <div class="fld"><label>Kitne log</label><input id="bPpl" type="number" min="1"></div>
@@ -119,7 +133,7 @@ textarea{min-height:64px}
   </div>
   <h3>Meri bookings</h3><div id="myBk"></div>
   <div class="chips" id="chips"></div>
-  <div class="row" style="margin-bottom:12px"><select id="fType" style="flex:1"><option value="">Sab</option><option value="taxi">🚕 Taxi</option><option value="homestay">🏠 Homestay</option></select><input id="fQ" placeholder="Area ya naam" style="flex:2"></div>
+  <div class="row" style="margin-bottom:12px"><select id="fType" style="display:none"><option value="">Sab</option><option value="taxi">🚕 Taxi</option><option value="homestay">🏠 Homestay</option></select><input id="fQ" placeholder="Area ya naam" style="flex:2"></div>
   <div id="list"></div>
   <h3>Homestay chahiye? Requirement bhejo</h3>
   <div class="card">
@@ -136,10 +150,11 @@ textarea{min-height:64px}
   <div class="card">
     <div class="fld"><label>Naam</label><input id="dName" maxlength="60"></div>
     <div class="fld"><label>Phone</label><input id="dPhone" type="tel" maxlength="15"></div>
-    <button class="btn" id="onl">🔴 Offline hain. Online jao</button>
+    <button class="btn" id="onl" style="display:none">🔴 Offline hain. Online jao</button>
+    <button class="btn" id="dSave">Save my driver profile</button>
     <div id="dMsg" class="msg"></div>
   </div>
-  <h3>Nayi ride requests</h3><div id="openRides"></div>
+  <div id="openRides" style="display:none"></div>
   <h3>Meri rides</h3><div id="myJobs"></div>
   <h3>🏠 Homestay booking requests (owner)</h3><div id="ownBk"></div>
   <h3>Homestay requirements</h3><div id="reqList"></div>
@@ -150,6 +165,7 @@ textarea{min-height:64px}
   <div class="card"><b id="acc"></b><button class="btn ghost" id="lout">Logout karein</button></div>
   <div class="card">
     <div class="fld"><label>Aap kya hain?</label><select id="aType"><option value="taxi">🚕 Taxi driver</option><option value="homestay">🏠 Homestay owner</option></select></div>
+    <div class="fld"><label>City</label><select id="aCity"><option value="Shimla">Shimla</option><option value="Manali">Manali</option></select></div>
     <div class="fld"><label>Naam</label><input id="aName" maxlength="60"></div>
     <div class="fld"><label>Phone</label><input id="aPhone" type="tel" maxlength="15"></div>
     <div class="fld"><label>Area (Mall Road, Kufri...)</label><input id="aArea" maxlength="60"></div>
@@ -170,10 +186,10 @@ textarea{min-height:64px}
 </section>
 
 <nav class="nav">
-  <button data-s="home" class="on">🚖<br>Ride</button>
-  <button data-s="stays">🏠<br>Homestay</button>
+  <button data-s="home" class="on">🚖<br>Tours / Cabs</button>
+  <button data-s="stays">🏠<br>Stays</button>
   <button data-s="driver">🧑‍✈️<br>Driver</button>
-  <button data-s="add">➕<br>Data dalo</button>
+  <button data-s="add" id="navAdd" class="hide">➕<br>Data dalo</button>
   <button data-s="admin" id="navAdmin" class="hide">📊<br>Admin</button>
 </nav>
 
@@ -184,11 +200,20 @@ const cp=p=>String(p||"").replace(/[^\d+]/g,"");
 const same=(a,b)=>cp(a).length>=10&&cp(a).slice(-10)===cp(b).slice(-10);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ls={get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const D=["Kufri","Mashobra","Naldehra","Chail","Mall Road","Sanjauli","Aur kahin"];
+const D=["Kufri","Mashobra","Naldehra","Chail","Manali","Packages","Mall Road","Sanjauli","Aur kahin"];
+const UPI_ID="jatinthakur88647@okhdfcbank";
+const UPI_NAME="Vaya Tours";
+const ADVANCE=300;
+const WA_NUMBER="918278788647"; // <-- apna WhatsApp number likho: 91 + 10 digit (bina + ya space ke)
+const FEATURED_RATE="₹X,XXX"; // <-- DLS The Rock Castle ka starting rate (per night, EP)
+const FEATURED=[{id:"featured1",type:"homestay",city:"Shimla",featured:1,verified:1,name:"DLS The Rock Castle",area:"Shimla",price:FEATURED_RATE.includes("X")?"Rate on request • message us on WhatsApp":"Starting from "+FEATURED_RATE+" / night (EP)",detail:"✅ Verified Property • Direct Check-in Support"}];
+let cityF="";
+const waLink=t=>"https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(t);
+function waBtn(label,text){const a=el("a","btn sm",label);a.href=waLink(text);a.target="_blank";a.rel="noopener";return a}
 const V=[{id:"mini",e:"🚗",n:"Mini",d:"Hatchback · 4 seat"},{id:"sedan",e:"🚘",n:"Sedan",d:"AC · 4 seat"},{id:"suv",e:"🚐",n:"SUV / Innova",d:"6-7 seat · family ke liye"}];
 const VN=Object.fromEntries(V.map(v=>[v.id,v.e+" "+v.n]));
 let db=null,user=null,admin=false,listings=[],reqs=[],rides=[],online=false,hkey="",skipped=new Set(),hidden=new Set();
-const f={name:ls.get("gn"),phone:ls.get("gp"),from:"Shimla (meri location)",to:"",veh:"mini",date:"",ppl:""};
+const f={mode:"tour",drop:"",name:ls.get("gn"),phone:ls.get("gp"),from:"Shimla (meri location)",to:"",veh:"mini",date:"",ppl:""};
 
 function show(s){
   document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("hide",x.id!=="s-"+s));
@@ -231,16 +256,21 @@ function inp(label,key,type,ph){
   i.oninput=()=>{f[key]=i.value};w.appendChild(i);return w;
 }
 function idle(s){
-  s.appendChild(el("h2",null,"Kahan jaana hai?"));
+  const sg=el("div","seg");
+  [["tour","Tours & Outstation"],["local","Local ride"]].forEach(([k,t])=>{const b0=el("button",f.mode===k?"on":"",t);b0.onclick=()=>{f.mode=k;hkey="";renderHome()};sg.appendChild(b0)});
+  s.appendChild(sg);
+  const local=f.mode==="local";
+  s.appendChild(el("h2",null,local?"Local Ride in Shimla":"Shimla Tours & Cabs"));
   s.appendChild(inp("📍 Pickup","from"));
+  if(local)s.appendChild(inp("📍 Drop location","drop"));
   const ch=el("div","chips");
   D.forEach(n=>{const b=el("button","chip"+(f.to===n?" on":""),n);b.onclick=()=>{f.to=n;ch.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b))};ch.appendChild(b)});
-  s.appendChild(ch);
+  if(!local)s.appendChild(ch);
   const vs=el("div","veh");
   V.forEach(v=>{
     const c=el("div","vc"+(f.veh===v.id?" on":""));
     c.appendChild(el("div","e",v.e));
-    const t=el("div");t.appendChild(el("b",null,v.n));t.appendChild(el("span",null,v.d+" · fare driver se tay"));c.appendChild(t);
+    const t=el("div");t.appendChild(el("b",null,v.n));t.appendChild(el("span",null,v.d+(local?" · Fare agreed with driver":" · Fixed rate • Confirm on WhatsApp")));c.appendChild(t);
     c.onclick=()=>{f.veh=v.id;vs.querySelectorAll(".vc").forEach(x=>x.classList.toggle("on",x===c))};
     vs.appendChild(c);
   });
@@ -248,8 +278,15 @@ function idle(s){
   s.appendChild(inp("Aapka naam","name"));
   s.appendChild(inp("Phone number","phone","tel"));
   const g=el("div","g2");g.appendChild(inp("Kab (date, time)","date"));g.appendChild(inp("Log","ppl","number"));s.appendChild(g);
-  const b=el("button","btn","Ride book karo");s.appendChild(b);
+  const b=el("button","btn",local?"Request Local Ride on WhatsApp":"Check Availability on WhatsApp");s.appendChild(b);
+  s.appendChild(el("div","mut",local?"Local rides: fare is agreed directly with the driver. No advance needed.":"We confirm driver availability first, then send UPI link for ₹300 advance token."));
   const m=el("div","msg");m.id="hMsg";s.appendChild(m);
+  const loc=el("div","card");loc.appendChild(el("div","mut","Need a quick local ride? Call/WhatsApp directly"));
+  const lr=el("div","row");lr.style.marginTop="8px";
+  const lc=el("a","btn sm","📞 Call");lc.href="tel:+"+WA_NUMBER;lr.appendChild(lc);
+  lr.appendChild(waBtn("WhatsApp","Hi Vaya Tours, I need a quick local ride in Shimla."));
+  loc.appendChild(lr);s.appendChild(loc);
+  const lo=el("button","btn ghost","Logout karein");lo.onclick=()=>firebase.auth().signOut();s.appendChild(lo);
   const hs=allL().filter(x=>x.type==="homestay").slice(0,5);
   if(hs.length){
     s.appendChild(el("h3",null,"🏠 Top homestays"));
@@ -258,23 +295,40 @@ function idle(s){
     s.appendChild(hr);
   }
   b.onclick=async()=>{
-    if(!f.to){msg("hMsg","Pehle destination chuno.",true);return}
+    if(local?!f.drop.trim():!f.to){msg("hMsg",local?"Please enter the drop location.":"Pehle destination chuno.",true);return}
     if(!f.name.trim()||cp(f.phone).length<10){msg("hMsg","Naam aur sahi phone number daalo.",true);return}
     ls.set("gn",f.name);ls.set("gp",f.phone);
-    await saveRide({id:uid(),at:Date.now(),status:"open",name:f.name.trim(),phone:f.phone.trim(),from:f.from||"Shimla",to:f.to,veh:f.veh,date:f.date,people:f.ppl},"hMsg");
+    if(/X/.test(WA_NUMBER)){msg("hMsg","Admin: pehle index.html mein WA_NUMBER daalein.",true);return}
+    const r={id:uid(),at:Date.now(),status:"open",name:f.name.trim(),phone:f.phone.trim(),from:f.from||"Shimla",to:local?f.drop.trim():f.to,kind:local?"local":"tour",veh:f.veh,date:f.date,people:f.ppl};
+    const txt=(local?"Hi Vaya Tours! I need a local ride in Shimla.\nRoute: ":"Hi Vaya Tours! I want to check availability.\nRoute: ")+r.from+" → "+r.to+"\nVehicle: "+VN[r.veh]+(r.date?"\nDate: "+r.date:"")+(r.people?"\nPeople: "+r.people:"")+"\nName: "+r.name+"\nPhone: "+r.phone;
+    await saveRide(r,"hMsg");
+    const wl=waLink(txt);if(!window.open(wl,"_blank"))location.href=wl;
   };
+}
+function payCard(r){
+  const c=el("div","card payc");
+  c.appendChild(el("div","name","Pay ₹300 advance token"));
+  c.appendChild(el("div","mut","Pay only after we confirm availability on WhatsApp."));
+  const link="upi://pay?pa="+encodeURIComponent(UPI_ID)+"&pn="+encodeURIComponent(UPI_NAME)+"&am="+ADVANCE+"&cu=INR&tn="+encodeURIComponent("Vaya Tours "+(r.to||"booking"));
+  try{const q=el("div","qrw");const qr=qrcode(0,"M");qr.addData(link);qr.make();q.innerHTML=qr.createSvgTag(4,0);c.appendChild(q)}catch(e){}
+  c.appendChild(el("div","mut","UPI ID: "+UPI_ID));
+  const row=el("div","row");row.style.cssText="justify-content:center;margin-top:10px";
+  const cb=el("button","btn sm ghost","Copy UPI ID");
+  cb.onclick=async()=>{try{await navigator.clipboard.writeText(UPI_ID);cb.textContent="Copied ✓"}catch(e){}};
+  row.appendChild(cb);c.appendChild(row);
+  const pay=el("a","btn","Pay ₹300 via UPI");pay.href=link;c.appendChild(pay);
+  c.appendChild(el("div","mut","Your UPI app will show the verified account name."));
+  return c;
 }
 function searching(s,r){
   const w=el("div","ctr");
-  w.appendChild(el("div","radar","🚖"));
-  w.appendChild(el("h2",null,"Driver dhundh rahe hain..."));
-  w.appendChild(el("div","mut","Shimla → "+r.to+" · "+VN[r.veh]));
-  w.appendChild(el("div","mut","Aas-paas ke drivers ko request bhej di gayi hai."));
-  w.appendChild(el("h3",null,"Zyada der lage toh:"));
-  const wa=el("a","btn","📲 WhatsApp par request bhejo");
-  wa.href="https://wa.me/?text="+encodeURIComponent("Taxi chahiye: Shimla → "+r.to+", "+VN[r.veh]+(r.date?", "+r.date:"")+(r.people?", "+r.people+" log":"")+". Call karo: "+r.phone);
-  wa.target="_blank";wa.rel="noopener";w.appendChild(wa);
-  const ls2=el("button","btn ghost","🚕 Taxi walon ko seedha call karo");ls2.onclick=()=>show("stays");w.appendChild(ls2);
+  w.appendChild(el("div","radar","📲"));
+  w.appendChild(el("h2",null,"Request received ✅"));
+  w.appendChild(el("div","mut",r.from+" → "+r.to+" · "+VN[r.veh]));
+  w.appendChild(el("div","mut",r.kind==="local"?"We will connect you with a local driver on WhatsApp. Fare is agreed directly with the driver.":"We confirm driver availability first. Once confirmed, pay the ₹300 advance below to lock your booking."));
+  if(r.kind!=="local")w.appendChild(payCard(r));
+  const txt="Hi Vaya Tours! Following up on my request.\nRoute: "+r.from+" → "+r.to+"\nVehicle: "+VN[r.veh]+(r.date?"\nDate: "+r.date:"")+"\nName: "+r.name+"\nPhone: "+r.phone;
+  const a=waBtn("📲 WhatsApp par request bhejo",txt);a.className="btn";w.appendChild(a);
   const c=el("button","btn ghost","Cancel karo");c.onclick=()=>{r.status="cancel";saveRide(r,"hMsg")};w.appendChild(c);
   const m=el("div","msg");m.id="hMsg";w.appendChild(m);
   s.appendChild(w);
@@ -331,7 +385,6 @@ function renderDriver(){
   renderBk();
   const o=$("onl");
   o.textContent=online?"🟢 Online hain. Offline jao":"🔴 Offline hain. Online jao";
-  fill("openRides",online?rides.filter(r=>r.status==="open"&&!hidden.has(r.id)):[],r=>rideCard(r,"open"),online?"Abhi koi nayi request nahi. Intezaar karo...":"Requests dekhne ke liye Online jao.");
   fill("myJobs",rides.filter(r=>r.status!=="open"&&r.status!=="cancel"&&(user&&r.dUid===user.uid)),r=>rideCard(r,"job"),"Is number se koi ride nahi.");
   fill("reqList",reqs,r=>card(r,"req"),"Abhi koi homestay requirement nahi.");
 }
@@ -352,12 +405,13 @@ function card(d,kind){
   lines.filter(Boolean).forEach(t=>c.appendChild(el("div","mut",t)));
   const r=el("div","row");r.style.marginTop="10px";
   const ph=cp(d.phone);
-  if(ph){
+  const hs=kind==="listing"&&d.type==="homestay";
+  if(hs){r.appendChild(waBtn("Check Availability on WhatsApp","Hi Vaya Tours, I want to check availability at "+d.name+(d.area?" ("+d.area+")":"")+"."))}
+  else if(ph){
     r.appendChild(callA(ph));
     const w=el("a","btn sm ghost","WhatsApp");w.href="https://wa.me/"+ph.replace(/^\+/,"").replace(/^(\d{10})$/,"91$1");w.target="_blank";w.rel="noopener";r.appendChild(w);
   }
-  if(kind==="listing"&&d.type==="homestay"){const bk=el("button","btn sm","📅 Book karo");bk.onclick=()=>openBook(d);r.appendChild(bk)}
-  if(admin||(user&&d.uid===user.uid)){const x=el("button","btn sm ghost","Hatao");x.style.color="var(--warn)";x.onclick=async()=>{try{if(db)await db.doc((kind==="listing"?"listings/":"requests/")+d.id).delete()}catch(e){}};r.appendChild(x)}
+  if(!d.featured&&(admin||(user&&d.uid===user.uid))){const x=el("button","btn sm ghost","Hatao");x.style.color="var(--warn)";x.onclick=async()=>{try{if(db)await db.doc((kind==="listing"?"listings/":"requests/")+d.id).delete()}catch(e){}};r.appendChild(x)}
   c.appendChild(r);return c;
 }
 const DEMO=[
@@ -369,29 +423,29 @@ const DEMO=[
 {id:"d6",type:"taxi",name:"Mohan Cab",phone:"9800000006",area:"Mall Road",detail:"Alto · Swift"},
 {id:"d7",type:"taxi",name:"Himachal Travels",phone:"9800000007",area:"Kufri",detail:"Tempo Traveller · Innova"}
 ].map(d=>({...d,demo:1,at:0}));
-const allL=()=>listings.length<5?listings.concat(DEMO):listings;
+const allL=()=>FEATURED.concat(listings);
 const GR=["#0f766e,#14b8a6","#b45309,#f59e0b","#4338ca,#818cf8","#be123c,#fb7185","#166534,#4ade80"];
 function cover(d){
   const h=[...(d.name||"x")].reduce((a,c)=>a+c.charCodeAt(0),0)%GR.length;
   const v=el("div","cover");v.style.background="linear-gradient(135deg,"+GR[h]+")";
   v.appendChild(el("span","ce","🏔️"));
-  if(d.rating)v.appendChild(el("span","rt","⭐ "+d.rating));
+  if(d.featured)v.appendChild(el("span","rt","⭐ Featured"));else if(d.rating)v.appendChild(el("span","rt","⭐ "+d.rating));
   if(d.area)v.appendChild(el("span","ar","📍 "+d.area));
   return v;
 }
 function renderList(){
   renderAdmin();
   const t=$("fType").value,q=$("fQ").value.trim().toLowerCase();
-  fill("list",allL().filter(d=>(!t||d.type===t)&&(!q||[d.name,d.area,d.price,d.detail].join(" ").toLowerCase().includes(q))),d=>card(d,"listing"),"Abhi koi listing nahi. 'Data dalo' se pehli listing add karo.");
+  fill("list",allL().filter(d=>d.type==="homestay"&&(!cityF||(d.city||"Shimla")===cityF)&&(!q||[d.name,d.area,d.price,d.detail].join(" ").toLowerCase().includes(q))),d=>card(d,"listing"),"Abhi koi listing nahi. 'Data dalo' se pehli listing add karo.");
 }
 $("fType").onchange=renderList;$("fQ").oninput=renderList;
-["Sab","Kufri","Mashobra","Naldehra","Chail","Mall Road","Sanjauli"].forEach((n,i)=>{
+["All","Shimla","Manali"].forEach((n,i)=>{
   const b=el("button","chip"+(i?"":" on"),n);
-  b.onclick=()=>{$("fQ").value=i?n:"";document.querySelectorAll("#chips .chip").forEach(x=>x.classList.toggle("on",x===b));renderList()};
+  b.onclick=()=>{cityF=i?n:"";document.querySelectorAll("#chips .chip").forEach(x=>x.classList.toggle("on",x===b));renderList()};
   $("chips").appendChild(b);
 });
 $("aSave").onclick=async()=>{
-  const d={id:uid(),at:Date.now(),type:$("aType").value,name:$("aName").value.trim(),phone:$("aPhone").value.trim(),area:$("aArea").value.trim(),price:$("aPrice").value.trim(),detail:$("aDet").value.trim(),note:$("aNote").value.trim()};
+  const d={id:uid(),at:Date.now(),type:$("aType").value,city:$("aCity").value,name:$("aName").value.trim(),phone:$("aPhone").value.trim(),area:$("aArea").value.trim(),price:$("aPrice").value.trim(),detail:$("aDet").value.trim(),note:$("aNote").value.trim()};
   if(!d.name||cp(d.phone).length<10){msg("aMsg","Naam aur sahi phone number zaroori hai.",true);return}
   if(await saveDoc("listings/"+d.id,d,"aMsg")){
     if(!listings.some(x=>x.id===d.id))listings.unshift(d);renderList();
@@ -468,11 +522,32 @@ function renderAdmin(){
     const x=el("button","btn sm ghost","Hatao");x.style.color="var(--warn)";x.onclick=()=>rm(coll,id);r.appendChild(x);
     c.appendChild(r);return c;
   };
-  fill("admRides",rides,r=>line("Shimla → "+r.to+" · "+r.status,r.name+(r.dName?" · Driver: "+r.dName:""),"rides",r.id,r.phone),"Koi ride nahi.");
+  const rl=r=>{
+    const c=line("Shimla → "+r.to+" · "+r.status+(r.veh?" · "+VN[r.veh]:""),r.name+(r.dName?" · Driver: "+r.dName:""),"rides",r.id,r.phone);
+    const drv=listings.filter(x=>x.type==="taxi"&&x.uid);
+    if(r.status==="open"||r.status==="acc"){
+      const row=el("div","row");row.style.marginTop="8px";
+      const sel=el("select");sel.style.flex="1";
+      const o0=el("option",null,"Driver chuno");o0.value="";sel.appendChild(o0);
+      drv.forEach(x=>{const o=el("option",null,x.name+" · "+x.phone);o.value=x.uid;sel.appendChild(o)});
+      const b=el("button","btn sm","Assign");
+      b.onclick=()=>{const x=drv.find(y=>y.uid===sel.value);if(!x)return;r.dUid=x.uid;r.dName=x.name;r.dPhone=x.phone;r.status="acc";saveRide(r,"hMsg")};
+      row.appendChild(sel);row.appendChild(b);c.appendChild(row);
+    }
+    return c;
+  };
+  fill("admRides",rides,rl,"Koi ride nahi.");
   fill("admBk",bks,b=>line(b.hsName+" · "+b.status,b.name+" · "+b.inn+" → "+b.out,"bookings",b.id,b.phone),"Koi booking nahi.");
   fill("admReq",reqs,d=>line(d.name,(d.date||"")+" · "+(d.people||"-")+" log","requests",d.id,d.phone),"Koi requirement nahi.");
   fill("admList",listings,d=>line(d.name,(d.type==="taxi"?"🚕 ":"🏠 ")+(d.area||""),"listings",d.id,d.phone),"Koi asli listing nahi (demo dikh rahe hain).");
 }
+$("dSave").onclick=async()=>{
+  if(!user)return;
+  const n=$("dName").value.trim(),p=$("dPhone").value.trim();
+  if(!n||cp(p).length<10){msg("dMsg","Pehle upar apna naam aur phone daalo.",true);return}
+  const d={id:"drv_"+user.uid,at:Date.now(),type:"taxi",city:"Shimla",name:n,phone:p,area:"",detail:"",note:"",uid:user.uid};
+  if(await saveDoc("listings/"+d.id,d,"dMsg"))msg("dMsg","✅ Driver profile saved. Admin will assign rides to you.");
+};
 function sorted(snap){return snap.docs.map(s=>({...s.data(),id:s.id})).sort((a,b)=>(b.at||0)-(a.at||0))}
 renderHome();renderDriver();renderList();
 
@@ -508,6 +583,8 @@ const TR={};
 ["Upar apna phone number daalo (wahi jo listing mein diya tha).","ऊपर अपना फ़ोन नंबर डालें (वही जो लिस्टिंग में दिया था)।","Enter your phone number above (the one used in your listing)."],["Shared database connect nahi hui. Jo data aap dalenge sirf is screen par dikhega.","डेटाबेस जुड़ा नहीं है। आप जो डेटा डालेंगे वह सिर्फ़ इसी स्क्रीन पर दिखेगा।","Shared database is not connected. Data you add will only show on this screen."]
 ].forEach(a=>TR[a[0]]=[a[1],a[2]]);
 [["Google se login karein","Google से लॉगिन करें","Continue with Google"],["Login karein","लॉगिन करें","Log in"],["Naya account banayein","नया अकाउंट बनाएँ","Create new account"],["Account banayein","अकाउंट बनाएँ","Create account"],["Pehle se account hai? Login karein","पहले से अकाउंट है? लॉगिन करें","Already have an account? Log in"],["Password bhool gaye?","पासवर्ड भूल गए?","Forgot password?"],["ya","या","or"],["Email","ईमेल","Email"],["Password (kam se kam 6 akshar)","पासवर्ड (कम से कम 6 अक्षर)","Password (at least 6 characters)"],["Shimla taxi aur homestay","शिमला टैक्सी और होमस्टे","Shimla taxi & homestay"],["Logout karein","लॉगआउट करें","Log out"],["Sahi email aur kam se kam 6 akshar ka password daalein.","सही ईमेल और कम से कम 6 अक्षर का पासवर्ड डालें।","Enter a valid email and a password of at least 6 characters."],["Pehle upar email daalein.","पहले ऊपर ईमेल डालें।","Enter your email above first."],["Password reset ka link email par bhej diya.","पासवर्ड रीसेट का लिंक ईमेल पर भेज दिया।","Password reset link sent to your email."],["Email ya password galat hai.","ईमेल या पासवर्ड गलत है।","Email or password is wrong."],["Is email se account pehle se hai. Login karein.","इस ईमेल से अकाउंट पहले से है। लॉगिन करें।","An account with this email already exists. Please log in."],["Password kam se kam 6 akshar ka rakhein.","पासवर्ड कम से कम 6 अक्षर का रखें।","Password must be at least 6 characters."],["Internet check karein.","इंटरनेट जाँचें।","Check your internet."],["Login nahi ho paya. Dobara try karein.","लॉगिन नहीं हो पाया। दोबारा कोशिश करें।","Could not log in. Please try again."]].forEach(a=>TR[a[0]]=[a[1],a[2]]);
+[["Shimla Tours & Cabs","शिमला टूर्स और कैब्स","Shimla Tours & Cabs"],["Manali","मनाली","Manali"],["Packages","पैकेज","Packages"],["Shimla","शिमला","Shimla"],["All","सब","All"],["Fixed rate • Confirm on WhatsApp","तय रेट • WhatsApp पर कन्फ़र्म","Fixed rate • Confirm on WhatsApp"],["Check Availability on WhatsApp","WhatsApp पर उपलब्धता जाँचें","Check Availability on WhatsApp"],["We confirm driver availability first, then send UPI link for ₹300 advance token.","हम पहले ड्राइवर की उपलब्धता पक्की करते हैं, फिर ₹300 एडवांस टोकन के लिए UPI लिंक भेजते हैं।","We confirm driver availability first, then send UPI link for ₹300 advance token."],["Need a quick local ride? Call/WhatsApp directly","लोकल राइड जल्दी चाहिए? सीधे कॉल/WhatsApp करें","Need a quick local ride? Call/WhatsApp directly"],["Request received ✅","रिक्वेस्ट मिल गई ✅","Request received ✅"],["Tours / Cabs","टूर / कैब","Tours / Cabs"],["Stays","स्टे","Stays"],["🏠 Stays & Hotels","🏠 स्टे और होटल","🏠 Stays & Hotels"],["✅ Verified Property • Direct Check-in Support","✅ वेरिफ़ाइड प्रॉपर्टी • सीधा चेक-इन सपोर्ट","✅ Verified Property • Direct Check-in Support"],["Save my driver profile","मेरी ड्राइवर प्रोफ़ाइल सेव करें","Save my driver profile"],["✅ Driver profile saved. Admin will assign rides to you.","✅ ड्राइवर प्रोफ़ाइल सेव हो गई। एडमिन आपको राइड असाइन करेगा।","✅ Driver profile saved. Admin will assign rides to you."],["City","शहर","City"],["⭐ Featured","⭐ फ़ीचर्ड","⭐ Featured"]].forEach(a=>TR[a[0]]=[a[1],a[2]]);
+[["Tours & Outstation","टूर और आउटस्टेशन","Tours & Outstation"],["Local ride","लोकल राइड","Local ride"],["Local Ride in Shimla","शिमला में लोकल राइड","Local Ride in Shimla"],["📍 Drop location","📍 ड्रॉप लोकेशन","📍 Drop location"],["Fare agreed with driver","किराया ड्राइवर से तय","Fare agreed with driver"],["Request Local Ride on WhatsApp","WhatsApp पर लोकल राइड माँगें","Request Local Ride on WhatsApp"],["Local rides: fare is agreed directly with the driver. No advance needed.","लोकल राइड: किराया सीधे ड्राइवर से तय होता है। एडवांस की ज़रूरत नहीं।","Local rides: fare is agreed directly with the driver. No advance needed."],["Please enter the drop location.","कृपया ड्रॉप लोकेशन डालें।","Please enter the drop location."],["We will connect you with a local driver on WhatsApp. Fare is agreed directly with the driver.","हम WhatsApp पर आपको लोकल ड्राइवर से जोड़ेंगे। किराया सीधे ड्राइवर से तय होता है।","We will connect you with a local driver on WhatsApp. Fare is agreed directly with the driver."],["We confirm driver availability first. Once confirmed, pay the ₹300 advance below to lock your booking.","हम पहले ड्राइवर की उपलब्धता पक्की करते हैं। पक्की होने पर नीचे ₹300 एडवांस देकर बुकिंग पक्की करें।","We confirm driver availability first. Once confirmed, pay the ₹300 advance below to lock your booking."],["Pay ₹300 advance token","₹300 एडवांस टोकन दें","Pay ₹300 advance token"],["Pay only after we confirm availability on WhatsApp.","भुगतान तभी करें जब हम WhatsApp पर उपलब्धता पक्की कर दें।","Pay only after we confirm availability on WhatsApp."],["Pay ₹300 via UPI","UPI से ₹300 दें","Pay ₹300 via UPI"],["Copy UPI ID","UPI ID कॉपी करें","Copy UPI ID"],["Copied ✓","कॉपी हो गया ✓","Copied ✓"],["Your UPI app will show the verified account name.","आपके UPI ऐप में वेरिफ़ाइड अकाउंट नाम दिखेगा।","Your UPI app will show the verified account name."],["Explore Shimla & beyond","शिमला और उससे आगे घूमें","Explore Shimla & beyond"],["Sightseeing, outstation cabs and local rides at fixed rates.","साइटसीइंग, आउटस्टेशन कैब और लोकल राइड, तय रेट पर।","Sightseeing, outstation cabs and local rides at fixed rates."],["✔ Fixed rates","✔ तय रेट","✔ Fixed rates"],["✔ WhatsApp confirmation","✔ WhatsApp कन्फ़र्मेशन","✔ WhatsApp confirmation"],["✔ UPI advance","✔ UPI एडवांस","✔ UPI advance"],["Shimla Travel Desk","शिमला ट्रैवल डेस्क","Shimla Travel Desk"]].forEach(a=>TR[a[0]]=[a[1],a[2]]);
 const RX=[[/^Guest: (.*)$/,"ग्राहक: $1","Guest: $1"],[/^(.*) ko rate karo$/,"$1 को रेटिंग दें","Rate $1"],[/^🏠 (.*) mein booking$/,"🏠 $1 में बुकिंग","🏠 Book $1"],[/^Trip: (.*)$/,"यात्रा: $1","Trip: $1"]];
 const pick=v=>v[lang==="hi"?0:1];
 function tx(s){
@@ -544,7 +621,10 @@ function errTxt(e){
   if(c==="auth/weak-password")return "Password kam se kam 6 akshar ka rakhein.";
   if(c==="auth/network-request-failed")return "Internet check karein.";
   if(/popup-closed|cancelled-popup/.test(c))return "";
-  return "Login nahi ho paya. Dobara try karein.";
+  if(c==="auth/unauthorized-domain")return "Domain allowed nahi hai: Firebase > Authentication > Settings > Authorized domains mein "+location.hostname+" jodein.";
+  if(c==="auth/popup-blocked")return "Popup block ho gaya. Browser mein popup allow karein.";
+  if(c==="auth/operation-not-allowed")return "Ye login tareeka Firebase mein Enable nahi hai.";
+  return "Login nahi ho paya ("+(c||"unknown")+"). Dobara try karein.";
 }
 function startSync(){
   const e=()=>{};
@@ -572,11 +652,11 @@ else{
     user=u;unsub.forEach(fn=>fn());unsub=[];hkey="";
     if(!u){
       listings=[];reqs=[];rides=[];bks=[];admin=false;
-      $("login").classList.remove("hide");$("navAdmin").classList.add("hide");show("home");
+      $("login").classList.remove("hide");$("navAdmin").classList.add("hide");$("navAdd").classList.add("hide");show("home");
     }else{
       $("login").classList.add("hide");
       admin=!!u.email&&u.emailVerified===true&&u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
-      $("navAdmin").classList.toggle("hide",!admin);
+      $("navAdmin").classList.toggle("hide",!admin);$("navAdd").classList.toggle("hide",!admin);
       $("acc").textContent="👤 "+(u.displayName||u.email||"");
       if(!f.name&&u.displayName)f.name=u.displayName;
       startSync();
